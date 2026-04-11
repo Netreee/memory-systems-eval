@@ -5,60 +5,60 @@
       "n_queries": 10,
       "correct": 2,
       "ingest_chunks": 46,
-      "ingest_time_ms": 36117,
+      "ingest_time_ms": 43025,
       "ingest_llm_calls": 92,
-      "ingest_llm_prompt": 39981,
-      "ingest_llm_completion": 7750,
-      "infer_time_ms": 24955,
+      "ingest_llm_prompt": 40265,
+      "ingest_llm_completion": 7894,
+      "infer_time_ms": 26422,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6371,
+      "infer_llm_tokens": 6656,
       "qa_results": [
         {
           "question": "What are some engaging activities I can organize for my monthly bridge gathering",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "How can I best mentor young women in my community to support their personal and ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What are effective ways to introduce more native Alabama plants into my rose gar",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 4
         },
         {
           "question": "How can I organize a successful potluck that accommodates guests with different ",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "What strategies can I use to increase participation in choir performances, espec",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 4
         },
         {
           "question": "How can I stay safe and active while volunteering, especially with changing heal",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "What are some meaningful historic sites or cultural events I could help organize",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "Which needlecraft techniques would be best to teach at a beginner’s workshop for",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 3,
           "correct_idx": 2
         },
         {
@@ -70,7 +70,7 @@
         {
           "question": "What would be the best way to celebrate an Alabama Crimson Tide game at my home ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         }
       ]
@@ -80,30 +80,30 @@
       "n_queries": 10,
       "correct": 3,
       "ingest_chunks": 43,
-      "ingest_time_ms": 32584,
+      "ingest_time_ms": 38638,
       "ingest_llm_calls": 86,
-      "ingest_llm_prompt": 37381,
-      "ingest_llm_completion": 7198,
-      "infer_time_ms": 23496,
+      "ingest_llm_prompt": 37565,
+      "ingest_llm_completion": 7682,
+      "infer_time_ms": 24178,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6239,
+      "infer_llm_tokens": 6425,
       "qa_results": [
         {
           "question": "What’s a good way to balance my ambition to make partner at my accounting firm w",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "Could you recommend effective strategies for mentoring junior team members while",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 5
         },
         {
           "question": "What are some best practices for leading process improvement initiatives within ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
@@ -114,26 +114,26 @@
         },
         {
           "question": "What are some challenging hiking destinations in New England that match my exper",
-          "correct": false,
-          "pred_idx": 1,
-          "correct_idx": 2
-        },
-        {
-          "question": "Can you suggest ways to introduce more contemporary art into my home decor while",
-          "correct": false,
-          "pred_idx": 4,
-          "correct_idx": 3
-        },
-        {
-          "question": "What are effective ways to improve risk assessment procedures in my accounting p",
           "correct": true,
           "pred_idx": 2,
           "correct_idx": 2
         },
         {
+          "question": "Can you suggest ways to introduce more contemporary art into my home decor while",
+          "correct": false,
+          "pred_idx": 0,
+          "correct_idx": 3
+        },
+        {
+          "question": "What are effective ways to improve risk assessment procedures in my accounting p",
+          "correct": false,
+          "pred_idx": 0,
+          "correct_idx": 2
+        },
+        {
           "question": "How can I get more involved with community gardening projects and make a positiv",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
@@ -145,7 +145,7 @@
         {
           "question": "Are there any upcoming Irish music festivals or cultural events in Boston I shou",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         }
       ]
@@ -153,15 +153,15 @@
     {
       "user_id": "7b567597-7ba1-463f-aea1-8aea872098f0",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 3,
       "ingest_chunks": 54,
-      "ingest_time_ms": 37997,
+      "ingest_time_ms": 37103,
       "ingest_llm_calls": 108,
-      "ingest_llm_prompt": 46275,
-      "ingest_llm_completion": 8690,
-      "infer_time_ms": 27147,
+      "ingest_llm_prompt": 46129,
+      "ingest_llm_completion": 7738,
+      "infer_time_ms": 26714,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6658,
+      "infer_llm_tokens": 6511,
       "qa_results": [
         {
           "question": "What are some effective ways to balance volunteering at my church with my work a",
@@ -172,31 +172,31 @@
         {
           "question": "Which budgeting method would fit best for hosting dinner parties while maintaini",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "How can I improve my skills to move from billing clerk to office manager?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "What’s a good way to choose my next historical fiction book?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "What organizational tips can help me manage my church women’s group projects mor",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 3,
           "correct_idx": 3
         },
         {
           "question": "How do I plan a coastal road trip that balances sightseeing and relaxation with ",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
@@ -208,13 +208,13 @@
         {
           "question": "Can you suggest recipes from my vintage cookbooks that would work for large gath",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What tips do you have for exploring local community events with my family while ",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -230,36 +230,36 @@
       "n_queries": 10,
       "correct": 2,
       "ingest_chunks": 49,
-      "ingest_time_ms": 41264,
+      "ingest_time_ms": 53904,
       "ingest_llm_calls": 98,
-      "ingest_llm_prompt": 42233,
-      "ingest_llm_completion": 8234,
-      "infer_time_ms": 29248,
+      "ingest_llm_prompt": 42316,
+      "ingest_llm_completion": 8736,
+      "infer_time_ms": 27682,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6230,
+      "infer_llm_tokens": 6310,
       "qa_results": [
         {
           "question": "What are some effective ways I can encourage bipartisan collaboration on tough c",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 1,
           "correct_idx": 1
         },
         {
           "question": "Can you suggest good woodworking projects that I could donate to local organizat",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "What are some meaningful ways to get more involved with volunteering in the Denv",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 4
         },
         {
           "question": "How should I plan a solo road trip in Colorado to discover new historical sites?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
@@ -271,19 +271,19 @@
         {
           "question": "Can you suggest some unique Adams County dishes to include at my next potluck di",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 3
         },
         {
           "question": "How can I balance my legislative workload with family and personal activities mo",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 3,
           "correct_idx": 1
         },
         {
           "question": "What type of negotiation techniques should I focus on to resolve conflicts in to",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
@@ -294,8 +294,8 @@
         },
         {
           "question": "Can you offer advice on the best time and route for driving Route 66, considerin",
-          "correct": true,
-          "pred_idx": 0,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 0
         }
       ]
@@ -303,26 +303,26 @@
     {
       "user_id": "453d5aa4-82ae-4247-ab90-cd1c50b77de7",
       "n_queries": 10,
-      "correct": 2,
+      "correct": 1,
       "ingest_chunks": 49,
-      "ingest_time_ms": 40138,
+      "ingest_time_ms": 40153,
       "ingest_llm_calls": 98,
-      "ingest_llm_prompt": 41932,
-      "ingest_llm_completion": 8286,
-      "infer_time_ms": 29046,
+      "ingest_llm_prompt": 41862,
+      "ingest_llm_completion": 8113,
+      "infer_time_ms": 27979,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6060,
+      "infer_llm_tokens": 6207,
       "qa_results": [
         {
           "question": "What are some creative ways I can make accounting mentoring sessions more engagi",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "How can I best organize spontaneous hiking trips with my local group, considerin",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
@@ -334,25 +334,25 @@
         {
           "question": "Could you recommend some local arts events or galleries that fit my interest in ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What's the best way to stay emotionally resilient during high-pressure accountin",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 3
         },
         {
           "question": "How can I improve my communication skills in accounting presentations for divers",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 5,
           "correct_idx": 0
         },
         {
           "question": "Can you suggest healthy, simple recipes using farmers' market ingredients that w",
-          "correct": true,
-          "pred_idx": 0,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
@@ -370,7 +370,7 @@
         {
           "question": "How can I maintain an innovative mindset in solving accounting challenges, espec",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 3
         }
       ]
@@ -378,38 +378,38 @@
     {
       "user_id": "3409cc29-513d-43ea-a8b6-4964de8d6d39",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 3,
       "ingest_chunks": 45,
-      "ingest_time_ms": 29735,
+      "ingest_time_ms": 36921,
       "ingest_llm_calls": 90,
-      "ingest_llm_prompt": 38366,
-      "ingest_llm_completion": 7322,
-      "infer_time_ms": 31631,
+      "ingest_llm_prompt": 38643,
+      "ingest_llm_completion": 7645,
+      "infer_time_ms": 24276,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 5976,
+      "infer_llm_tokens": 6112,
       "qa_results": [
         {
           "question": "What are some effective ways I can transition my furniture restoration hobby int",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "How can I make my home cooking more authentic to both southern and Haitian flavo",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 3,
           "correct_idx": 1
         },
         {
           "question": "What steps should I take to pursue a career in museum curation?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "How can I improve my harmonica skills to perform confidently at jam sessions and",
           "correct": false,
-          "pred_idx": 3,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
@@ -420,26 +420,26 @@
         },
         {
           "question": "How can I balance my creative interests with the need for a stable and structure",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "What steps should I take to get involved in local history or social issues initi",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "Which event planning roles would best fit my organizational and creative skills?",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 4
         },
         {
           "question": "How can I make my living space more comfortable and visually engaging on a budge",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -455,36 +455,36 @@
       "n_queries": 10,
       "correct": 3,
       "ingest_chunks": 46,
-      "ingest_time_ms": 50913,
+      "ingest_time_ms": 40234,
       "ingest_llm_calls": 92,
-      "ingest_llm_prompt": 40390,
-      "ingest_llm_completion": 8999,
-      "infer_time_ms": 42252,
+      "ingest_llm_prompt": 40237,
+      "ingest_llm_completion": 8175,
+      "infer_time_ms": 34050,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6577,
+      "infer_llm_tokens": 6642,
       "qa_results": [
         {
           "question": "What are some effective ways I can improve my office filing system to prepare fo",
-          "correct": true,
-          "pred_idx": 3,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "How can I make my model train layout more realistic and enjoyable given my avail",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "Can you suggest Southern comfort food recipes using ingredients I usually keep a",
           "correct": false,
-          "pred_idx": 0,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "What are some ideas to make my porch guitar sessions more enjoyable for myself a",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -496,13 +496,13 @@
         {
           "question": "What changes can I make to my office inventory management routine to enhance eff",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "Could you recommend ways to refresh my home poker nights to keep things interest",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
@@ -520,7 +520,7 @@
         {
           "question": "Can you suggest easy home repair or maintenance projects that I can tackle over ",
           "correct": false,
-          "pred_idx": 1,
+          "pred_idx": 3,
           "correct_idx": 2
         }
       ]
@@ -528,20 +528,20 @@
     {
       "user_id": "e0e12fb1-6cf5-4cb0-8ac7-ea3424a7311f",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 6,
       "ingest_chunks": 45,
-      "ingest_time_ms": 29903,
+      "ingest_time_ms": 38642,
       "ingest_llm_calls": 90,
-      "ingest_llm_prompt": 39214,
-      "ingest_llm_completion": 7218,
-      "infer_time_ms": 28777,
+      "ingest_llm_prompt": 39319,
+      "ingest_llm_completion": 7979,
+      "infer_time_ms": 27629,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6412,
+      "infer_llm_tokens": 6700,
       "qa_results": [
         {
           "question": "What are some effective ways to promote a new community art studio in my neighbo",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -558,8 +558,8 @@
         },
         {
           "question": "Do you have any tips for making family trips to Mexico more culturally enriching",
-          "correct": false,
-          "pred_idx": 0,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
@@ -570,32 +570,32 @@
         },
         {
           "question": "How can I enhance my event management process for local festivals or art fairs?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "What should I consider when planning to teach bilingual (Spanish/English) art cl",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "Could you recommend strategies for making traditional Mexican dishes healthier f",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "What are some fun ways to stay active and connect with others in my community as",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "How can I approach seeking partnerships or sponsorships for community art projec",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         }
       ]
@@ -603,20 +603,20 @@
     {
       "user_id": "192bb826-f774-42d7-98bb-0672da149aa0",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 3,
       "ingest_chunks": 45,
-      "ingest_time_ms": 57050,
+      "ingest_time_ms": 57920,
       "ingest_llm_calls": 90,
-      "ingest_llm_prompt": 39193,
-      "ingest_llm_completion": 8134,
-      "infer_time_ms": 28054,
+      "ingest_llm_prompt": 39245,
+      "ingest_llm_completion": 8926,
+      "infer_time_ms": 28464,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6433,
+      "infer_llm_tokens": 6567,
       "qa_results": [
         {
           "question": "What’s the best way for me to connect with potential clients at local community ",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 3,
           "correct_idx": 1
         },
         {
@@ -628,31 +628,31 @@
         {
           "question": "Which recipe or dish should I try next to celebrate my African American heritage",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "How should I prepare for mentoring younger agents who are just starting out?",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "What’s a good way for me to find and join pick-up basketball games in new cities",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "How can I make my urban art gallery visits more enriching and social?",
           "correct": false,
-          "pred_idx": 3,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "What should I focus on to become a top performer in my real estate market?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -664,13 +664,13 @@
         {
           "question": "How can I make the most of weekend trips to cities like DC and Philly while mana",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "What’s the best way to grow my referral network among other brokers and agents?",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         }
       ]
@@ -678,20 +678,20 @@
     {
       "user_id": "571e744a-d097-4b1d-88cf-4ba76dbbeb0d",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 5,
       "ingest_chunks": 44,
-      "ingest_time_ms": 47675,
+      "ingest_time_ms": 45320,
       "ingest_llm_calls": 88,
-      "ingest_llm_prompt": 38308,
-      "ingest_llm_completion": 8249,
-      "infer_time_ms": 29866,
+      "ingest_llm_prompt": 38328,
+      "ingest_llm_completion": 7819,
+      "infer_time_ms": 26512,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6196,
+      "infer_llm_tokens": 6566,
       "qa_results": [
         {
           "question": "Given my passion for art and entertaining, what are some creative themes I could",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 3,
           "correct_idx": 1
         },
         {
@@ -703,7 +703,7 @@
         {
           "question": "What are some effective ways for me to maintain social connections and stay acti",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
@@ -714,8 +714,8 @@
         },
         {
           "question": "What strategies should I use to drive collaboration and growth in my finance tea",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -726,20 +726,20 @@
         },
         {
           "question": "Which accounting software should I recommend for a small arts non-profit I'm adv",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "What are some fun ways to stay connected with other Indianapolis Colts fans outs",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "If I want to organize a fundraiser around a music or theater theme, what steps s",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -753,38 +753,38 @@
     {
       "user_id": "08575ecd-d53c-490b-95af-2f926fbcb0f7",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 2,
       "ingest_chunks": 57,
-      "ingest_time_ms": 48041,
+      "ingest_time_ms": 46821,
       "ingest_llm_calls": 114,
-      "ingest_llm_prompt": 49331,
-      "ingest_llm_completion": 9291,
-      "infer_time_ms": 30765,
+      "ingest_llm_prompt": 49182,
+      "ingest_llm_completion": 9813,
+      "infer_time_ms": 27590,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6089,
+      "infer_llm_tokens": 6163,
       "qa_results": [
         {
           "question": "What native plants should I focus on growing if I want to start a small nursery ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "Can you suggest affordable upgrades for my woodworking workspace to improve comf",
           "correct": false,
-          "pred_idx": 1,
+          "pred_idx": 2,
           "correct_idx": 4
         },
         {
           "question": "How could I best learn more about the genealogy of my Cajun ancestors in Vermili",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 3
         },
         {
           "question": "What type of fishing gear would be most effective for solo trips on the Vermilio",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
@@ -802,19 +802,19 @@
         {
           "question": "How can I keep my landscaping business competitive while focusing on environment",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "What are some ways I can safely enjoy solo hunting trips as I get older?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "How can I improve my communication with landscaping clients who request frequent",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
@@ -828,38 +828,38 @@
     {
       "user_id": "12e593e3-cb16-46f1-af5d-ba49251cb6d4",
       "n_queries": 10,
-      "correct": 0,
+      "correct": 2,
       "ingest_chunks": 56,
-      "ingest_time_ms": 42630,
+      "ingest_time_ms": 49581,
       "ingest_llm_calls": 112,
-      "ingest_llm_prompt": 47689,
-      "ingest_llm_completion": 8362,
-      "infer_time_ms": 25977,
+      "ingest_llm_prompt": 47671,
+      "ingest_llm_completion": 8899,
+      "infer_time_ms": 30683,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6004,
+      "infer_llm_tokens": 5932,
       "qa_results": [
         {
           "question": "What steps can I take to effectively balance writing my novel with pursuing free",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 4,
           "correct_idx": 1
         },
         {
           "question": "Could you recommend strategies for making new connections at poetry readings or ",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 4,
           "correct_idx": 0
         },
         {
           "question": "What are some effective ways to enhance my market trend analysis skills for the ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "How can I get the most out of solo travel experiences in cultural hubs like Toky",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
@@ -871,31 +871,31 @@
         {
           "question": "Can you suggest ways to expand my blog audience, especially around East Asian cu",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "What are some engaging Korean dishes to cook for a small group, and how can I ad",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 4,
           "correct_idx": 4
         },
         {
           "question": "How should I prioritize developing screenwriting skills alongside novel writing ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "What are some ways I can stay physically and mentally active during busy writing",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "Can you recommend a reading list that complements my interests and helps inspire",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         }
       ]
@@ -903,20 +903,20 @@
     {
       "user_id": "0ab93c51-21b3-47cc-aa1b-5171dc61062d",
       "n_queries": 10,
-      "correct": 2,
+      "correct": 3,
       "ingest_chunks": 46,
-      "ingest_time_ms": 39187,
+      "ingest_time_ms": 41223,
       "ingest_llm_calls": 92,
-      "ingest_llm_prompt": 39582,
-      "ingest_llm_completion": 7767,
-      "infer_time_ms": 26419,
+      "ingest_llm_prompt": 39569,
+      "ingest_llm_completion": 7787,
+      "infer_time_ms": 24583,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6046,
+      "infer_llm_tokens": 6215,
       "qa_results": [
         {
           "question": "What are some effective strategies for negotiating a promotion or raise at work?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
@@ -927,8 +927,8 @@
         },
         {
           "question": "What should I do to stay motivated and productive when working on a long-term da",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 4
         },
         {
@@ -939,8 +939,8 @@
         },
         {
           "question": "What should I consider when adapting classic soul food recipes for vegan friends",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 3,
           "correct_idx": 3
         },
         {
@@ -952,25 +952,25 @@
         {
           "question": "What approach should I take to strategically plan my next big career move toward",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "How can I select new music to explore that aligns with my tastes but also expand",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "What are some tactics I can use to mediate conflicts on my team more effectively",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "How can I build a reading routine that mixes history, biographies, and other gen",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         }
       ]
@@ -980,24 +980,24 @@
       "n_queries": 10,
       "correct": 2,
       "ingest_chunks": 46,
-      "ingest_time_ms": 34940,
+      "ingest_time_ms": 35815,
       "ingest_llm_calls": 92,
-      "ingest_llm_prompt": 40050,
-      "ingest_llm_completion": 7630,
-      "infer_time_ms": 27131,
+      "ingest_llm_prompt": 40164,
+      "ingest_llm_completion": 8061,
+      "infer_time_ms": 27273,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6392,
+      "infer_llm_tokens": 6590,
       "qa_results": [
         {
           "question": "What are some beginner-friendly ways to expand my gardening skills, especially f",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 5,
           "correct_idx": 1
         },
         {
           "question": "How can I improve my vehicle inspection process to identify more subtle defects?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
@@ -1009,7 +1009,7 @@
         {
           "question": "How can I support local textile artists and initiatives while also pursuing my o",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 3,
           "correct_idx": 5
         },
         {
@@ -1021,25 +1021,25 @@
         {
           "question": "Which career advancement opportunities should I consider as a transportation ins",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "How can I make my handmade knit or crochet gifts more personalized for different",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 4
         },
         {
           "question": "Can you suggest Southern comfort recipes using fresh ingredients I can prepare f",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "What routines can I adopt to stay both physically active and stress-free, given ",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
@@ -1053,20 +1053,20 @@
     {
       "user_id": "76cb68d0-6f65-4758-ab68-d3f9aac194df",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 3,
       "ingest_chunks": 40,
-      "ingest_time_ms": 42890,
+      "ingest_time_ms": 45486,
       "ingest_llm_calls": 80,
-      "ingest_llm_prompt": 34979,
-      "ingest_llm_completion": 7157,
-      "infer_time_ms": 26449,
+      "ingest_llm_prompt": 34922,
+      "ingest_llm_completion": 7279,
+      "infer_time_ms": 29296,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6481,
+      "infer_llm_tokens": 6708,
       "qa_results": [
         {
           "question": "What skills should I focus on to improve my chances of becoming a lead mechanic ",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
@@ -1078,19 +1078,19 @@
         {
           "question": "What should I keep in mind when mentoring a new technician who is struggling wit",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 3,
           "correct_idx": 4
         },
         {
           "question": "How can I manage anxiety during stressful troubleshooting sessions at work?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "What are some strategic openings I can practice to improve my chess game at the ",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 4
         },
         {
@@ -1102,25 +1102,25 @@
         {
           "question": "What are some effective techniques for troubleshooting refractory machinery when",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "Can you recommend Irish folk music concerts or events happening in my area this ",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "What are some good books or biographies to read given my interest in history, sc",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "How could I get more involved in community events or volunteer work, considering",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         }
       ]
@@ -1130,24 +1130,24 @@
       "n_queries": 10,
       "correct": 1,
       "ingest_chunks": 49,
-      "ingest_time_ms": 44853,
+      "ingest_time_ms": 55277,
       "ingest_llm_calls": 98,
-      "ingest_llm_prompt": 42727,
-      "ingest_llm_completion": 9170,
-      "infer_time_ms": 29576,
+      "ingest_llm_prompt": 42985,
+      "ingest_llm_completion": 9106,
+      "infer_time_ms": 29684,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6406,
+      "infer_llm_tokens": 6550,
       "qa_results": [
         {
           "question": "What are some effective ways to network with other engineers and street artists ",
           "correct": false,
-          "pred_idx": 3,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "What strategies can I use to balance planning solo travel to places like Marrake",
-          "correct": true,
-          "pred_idx": 1,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
@@ -1170,32 +1170,32 @@
         },
         {
           "question": "What are some innovative ways to incorporate traditional Mexican ingredients lik",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "How can I stay consistently motivated to learn advanced data analysis techniques",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "What are some tips for finding and joining intimate concerts in Los Angeles that",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "Can you recommend books—both fiction and non-fiction—that reflect themes of crea",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "What are some engaging hiking routes near Los Angeles that suit my preferred lev",
           "correct": false,
-          "pred_idx": 0,
+          "pred_idx": 2,
           "correct_idx": 1
         }
       ]
@@ -1203,74 +1203,74 @@
     {
       "user_id": "187f0241-479d-404c-9601-1971cbe1cef5",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 0,
       "ingest_chunks": 46,
-      "ingest_time_ms": 40757,
+      "ingest_time_ms": 33649,
       "ingest_llm_calls": 92,
-      "ingest_llm_prompt": 39796,
-      "ingest_llm_completion": 7853,
-      "infer_time_ms": 26102,
+      "ingest_llm_prompt": 39597,
+      "ingest_llm_completion": 7978,
+      "infer_time_ms": 27331,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6054,
+      "infer_llm_tokens": 6269,
       "qa_results": [
         {
           "question": "I'm considering expanding our community programs—what strategies should I use to",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "I'd like to start experimenting with new cuisines at home—how should I choose re",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "What are some effective ways to revamp my garden for both relaxation and food pr",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "How should I approach planning a hiking trip that balances adventure and solitud",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "I’m interested in joining or starting a book club focused on cultural and histor",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What are some practical steps I can take to transition from community management",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 3,
           "correct_idx": 1
         },
         {
           "question": "I want to host effective community workshops—is it better to focus on in-person,",
           "correct": false,
-          "pred_idx": 3,
+          "pred_idx": 2,
           "correct_idx": 1
         },
         {
           "question": "How can I integrate evidence-based decision making more deeply into my team's pr",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "Can you suggest travel destinations that combine historic sites with natural won",
-          "correct": true,
-          "pred_idx": 2,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What are some meaningful ways I can refresh my art practice and find inspiration",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         }
       ]
@@ -1278,38 +1278,38 @@
     {
       "user_id": "b4657c7a-db78-4335-8750-28f2b0db3957",
       "n_queries": 10,
-      "correct": 1,
+      "correct": 3,
       "ingest_chunks": 47,
-      "ingest_time_ms": 49542,
+      "ingest_time_ms": 55394,
       "ingest_llm_calls": 94,
-      "ingest_llm_prompt": 40489,
-      "ingest_llm_completion": 8274,
-      "infer_time_ms": 24786,
+      "ingest_llm_prompt": 40447,
+      "ingest_llm_completion": 8310,
+      "infer_time_ms": 29926,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6208,
+      "infer_llm_tokens": 6506,
       "qa_results": [
         {
           "question": "What are some creative ways I can improve teamwork and morale on my assembly lin",
-          "correct": false,
-          "pred_idx": 2,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "Can you suggest hearty comfort food recipes for hosting a fall potluck?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 3
         },
         {
           "question": "What's the best way to get more involved with community volunteering in Lansing?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "How can I plan a safe and memorable kayaking trip around Lake Michigan?",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
@@ -1321,7 +1321,7 @@
         {
           "question": "Can you recommend activities or attractions in the Great Lakes region for a week",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
@@ -1339,13 +1339,13 @@
         {
           "question": "How can I best support local artists during First Fridays at the gallery?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 3
         },
         {
           "question": "What strategies can I use to teach assembly line safety and efficiency to new hi",
           "correct": false,
-          "pred_idx": 2,
+          "pred_idx": 0,
           "correct_idx": 1
         }
       ]
@@ -1353,74 +1353,74 @@
     {
       "user_id": "7203b59e-2fc6-4bf8-9cee-0a792ee7ea2c",
       "n_queries": 10,
-      "correct": 0,
+      "correct": 5,
       "ingest_chunks": 48,
-      "ingest_time_ms": 36812,
+      "ingest_time_ms": 49221,
       "ingest_llm_calls": 96,
-      "ingest_llm_prompt": 41436,
-      "ingest_llm_completion": 7656,
-      "infer_time_ms": 27807,
+      "ingest_llm_prompt": 41617,
+      "ingest_llm_completion": 8690,
+      "infer_time_ms": 31192,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6297,
+      "infer_llm_tokens": 6463,
       "qa_results": [
         {
           "question": "What's the best way for me to learn computer skills online without a strict sche",
-          "correct": false,
-          "pred_idx": 0,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "Which eco-friendly truck model should I consider for my delivery work, given my ",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 1
         },
         {
           "question": "Can you suggest some chess improvement techniques that would work best for my so",
-          "correct": false,
-          "pred_idx": 0,
+          "correct": true,
+          "pred_idx": 4,
           "correct_idx": 4
         },
         {
           "question": "I'm looking for new history or science books to read; any recommendations that f",
           "correct": false,
-          "pred_idx": 0,
+          "pred_idx": 4,
           "correct_idx": 3
         },
         {
           "question": "What steps can I take to make my home garden more productive, considering my ava",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "How can I keep social gatherings enjoyable and meaningful as I get older, given ",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "I want to try new Ecuadorian recipes—what would you suggest based on my cooking ",
           "correct": false,
-          "pred_idx": 1,
+          "pred_idx": 3,
           "correct_idx": 2
         },
         {
           "question": "How should I plan a spontaneous East Coast road trip, considering my travel comp",
-          "correct": false,
-          "pred_idx": 0,
+          "correct": true,
+          "pred_idx": 2,
           "correct_idx": 2
         },
         {
           "question": "Could you recommend new ways to improve my delivery organization system, dependi",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What's the best way for me to stay healthy and active while working as a truck d",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 0,
           "correct_idx": 2
         }
       ]
@@ -1428,15 +1428,15 @@
     {
       "user_id": "456dcc8e-55b5-4d2e-a070-b71fdca1d310",
       "n_queries": 10,
-      "correct": 3,
+      "correct": 2,
       "ingest_chunks": 42,
-      "ingest_time_ms": 30725,
+      "ingest_time_ms": 37197,
       "ingest_llm_calls": 84,
-      "ingest_llm_prompt": 36656,
-      "ingest_llm_completion": 6889,
-      "infer_time_ms": 23307,
+      "ingest_llm_prompt": 36679,
+      "ingest_llm_completion": 6806,
+      "infer_time_ms": 29691,
       "infer_emb_calls": 10,
-      "infer_llm_tokens": 6683,
+      "infer_llm_tokens": 6785,
       "qa_results": [
         {
           "question": "What are some creative ways I can incorporate South Asian art themes into my din",
@@ -1446,56 +1446,56 @@
         },
         {
           "question": "Which business structure would be best for starting my catering venture?",
-          "correct": true,
-          "pred_idx": 2,
+          "correct": false,
+          "pred_idx": 0,
           "correct_idx": 2
         },
         {
           "question": "What kind of yoga routine would best suit my stress management needs?",
-          "correct": false,
-          "pred_idx": 4,
-          "correct_idx": 0
-        },
-        {
-          "question": "How can I design a philosophical discussion event that's engaging for book club ",
-          "correct": false,
-          "pred_idx": 1,
-          "correct_idx": 0
-        },
-        {
-          "question": "What pricing strategy should I use for my catering menu?",
-          "correct": false,
-          "pred_idx": 4,
-          "correct_idx": 0
-        },
-        {
-          "question": "What cities should I visit for inspiration in art, culture, and cuisine?",
           "correct": true,
           "pred_idx": 0,
           "correct_idx": 0
         },
         {
+          "question": "How can I design a philosophical discussion event that's engaging for book club ",
+          "correct": false,
+          "pred_idx": 2,
+          "correct_idx": 0
+        },
+        {
+          "question": "What pricing strategy should I use for my catering menu?",
+          "correct": false,
+          "pred_idx": 2,
+          "correct_idx": 0
+        },
+        {
+          "question": "What cities should I visit for inspiration in art, culture, and cuisine?",
+          "correct": false,
+          "pred_idx": 2,
+          "correct_idx": 0
+        },
+        {
           "question": "How can I market my catering business to align with my artistic vision?",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 0
         },
         {
           "question": "What menu items could I feature to appeal to both traditional and adventurous ea",
-          "correct": true,
-          "pred_idx": 4,
+          "correct": false,
+          "pred_idx": 2,
           "correct_idx": 4
         },
         {
           "question": "What steps can I take to ensure financial stability as I launch my business?",
-          "correct": false,
-          "pred_idx": 4,
+          "correct": true,
+          "pred_idx": 0,
           "correct_idx": 0
         },
         {
           "question": "How can I balance personal time with event planning and household responsibiliti",
           "correct": false,
-          "pred_idx": 4,
+          "pred_idx": 2,
           "correct_idx": 1
         }
       ]

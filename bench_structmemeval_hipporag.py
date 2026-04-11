@@ -186,12 +186,25 @@ def main():
 
     tasks = collect_cases()
     from collections import Counter
+
+    # ── Resume: 跳过已完成的 case ─────────────────────────────────────────
+    prior_results, prior_errors = [], []
+    if RESULTS_PATH.exists():
+        prior = json.load(open(RESULTS_PATH))
+        prior_results = prior.get("results", [])
+        prior_errors  = prior.get("errors", [])
+        done_keys = {(r["category"], r["case_id"]) for r in prior_results if not r.get("skipped")}
+        tasks = [t for t in tasks
+                 if (t["category"], t["path"].stem) not in done_keys]
+        print(f"  Resume: 跳过 {len(done_keys)} 个已完成 case，剩余 {len(tasks)} 个\n")
+
     cat_cnt = Counter(t["category"] for t in tasks)
     for cat, cnt in sorted(cat_cnt.items()):
         print(f"  {cat}: {cnt} cases")
     print(f"  合计: {len(tasks)} cases | MAX_WORKERS={MAX_WORKERS}\n")
 
-    results, errors = [], []
+    results = list(prior_results)
+    errors  = list(prior_errors)
     t_wall_start = time.time()
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:

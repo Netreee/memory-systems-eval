@@ -64,17 +64,21 @@ def answer_multichoice(llm: OpenAIClient, mem: HippoRAGMemory, qa: dict) -> int:
     evidences = mem.retrieve(question, top_k=5)
     ctx = "\n\n".join(f"[{i+1}] {e.content}" for i, e in enumerate(evidences))
     choices_str = "\n".join(
-        f"({chr(65+i)}) {c.get('text','')}" for i, c in enumerate(choices)
+        f"  ({i}) {c.get('text','')}" for i, c in enumerate(choices)
     )
     prompt = (
         f"Memory context:\n{ctx}\n\n"
         f"Question: {question}\n\n"
         f"Choices:\n{choices_str}\n\n"
-        "Answer with just the letter (A/B/C/D/E):"
+        "Reply with ONLY the choice number (e.g., 0, 1, 2, ...):"
     )
-    ans = llm.generate(prompt, temperature=0.0, max_tokens=5).strip().upper()
-    if ans and ans[0].isalpha():
-        return ord(ans[0]) - ord('A')
+    result = llm.generate(prompt, temperature=0.0, max_tokens=10)
+    import re
+    m = re.search(r'\d+', result)
+    if m:
+        idx = int(m.group())
+        if 0 <= idx < len(choices):
+            return idx
     return 0
 
 
