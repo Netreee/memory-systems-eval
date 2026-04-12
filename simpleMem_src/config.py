@@ -36,8 +36,27 @@ class Config:
         return self._data.get("embedding", {})
 
     @property
+    def database(self) -> Dict[str, Any]:
+        return self._data.get("database", {})
+
+    @property
     def raw(self) -> Dict[str, Any]:
         return self._data
+
+    def get_prompt(self, adaptor: str, template_name: str) -> str:
+        """获取推理范式的 Prompt 模板（从 prompts.yaml）"""
+        if not hasattr(self, "_prompts"):
+            prompts_path = Path(__file__).parent.parent / "prompts.yaml"
+            if prompts_path.exists():
+                with open(prompts_path, "r", encoding="utf-8") as f:
+                    self._prompts = yaml.safe_load(f) or {}
+            else:
+                self._prompts = {}
+        if adaptor not in self._prompts:
+            raise KeyError(f"未知的适配器: {adaptor}")
+        if template_name not in self._prompts[adaptor]:
+            raise KeyError(f"未知的模板: {adaptor}.{template_name}")
+        return self._prompts[adaptor][template_name]
 
 
 def get_config(config_path: Optional[Path] = None) -> Config:
