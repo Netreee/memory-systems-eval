@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from simpleMem_src import get_config, OpenAIClient
+from dataclasses import asdict
 from adaptors import (
     SingleTurnAdaptor, IterativeAdaptor, PlanAndActAdaptor,
     AdaptorResult,
@@ -36,7 +37,9 @@ def create_memory(system: str, save_dir: str):
         return SimpleRAGMemory()
     elif system == "mem0":
         from mem0_bench_src import Mem0RAGMemory
-        return Mem0RAGMemory(collection_name=Path(save_dir).name)
+        # 用 save_dir 持久化 Qdrant，支持断点续传
+        Path(save_dir).mkdir(parents=True, exist_ok=True)
+        return Mem0RAGMemory(collection_name=Path(save_dir).name, storage_path=save_dir)
     elif system == "hipporag":
         from hipporag_bench_src import HippoRAGMemory
         return HippoRAGMemory(save_dir=save_dir)
@@ -45,17 +48,24 @@ def create_memory(system: str, save_dir: str):
         return AMemBenchMemory(save_dir=save_dir)
     elif system == "raptor":
         from raptor_bench_src import RaptorBenchMemory
-        return RaptorBenchMemory(save_dir=save_dir)
+        # chunk_size + tb_max_tokens 都调大，禁用 raptor 内部两层切分
+        return RaptorBenchMemory(save_dir=save_dir, chunk_size=8000, tb_max_tokens=8000)
+    elif system == "mem0g":
+        from mem0g_bench_src import Mem0GMemory
+        return Mem0GMemory(collection_name=Path(save_dir).name)
+    elif system == "memgpt":
+        from memgpt_bench_src import MemGPTMemory
+        return MemGPTMemory(agent_name=Path(save_dir).name)
     else:
         raise ValueError(f"Unknown system: {system}")
 
 
 def needs_build(system: str) -> bool:
-    return system in ("hipporag", "amem", "raptor")
+    return system in ("hipporag", "amem", "raptor")  # mem0g/memgpt: incremental, no build
 
 
 def get_top_k(system: str) -> int:
-    return {"simple": 5, "mem0": 5, "hipporag": 5, "amem": 10, "raptor": 10}.get(system, 10)
+    return {"simple": 5, "mem0": 5, "hipporag": 5, "amem": 10, "raptor": 10, "mem0g": 10, "memgpt": 5}.get(system, 10)
 
 
 # ── Adaptor factory ──────────────────────────────────────────
@@ -100,34 +110,39 @@ def judge_answer(llm, question, pred, reference, category="default"):
 # memory-probe
 # ═══════════════════════════════════════════════════════════════
 
-def run_memory_probe(system, r_modes):
+def run_memory_probe(system, r_modes, start=0, end=None):
     data = json.load(open("memory-probe/data/locomo10.json"))
     convs = data if isinstance(data, list) else data.get("conversations", [data])
+    end = end or len(convs)
     top_k = get_top_k(system)
     config = get_config()
 
-    for r_mode in r_modes:
-        results_path = Path(f"results_memory_probe_{system}_r{r_mode[-1]}.json")
+    suffix = f"_{start}_{end}" if start > 0 or end < len(convs) else ""
 
-        # Resume
+    # Per-R-mode state: results + done_ids
+    r_state = {}
+    for r_mode in r_modes:
+        results_path = Path(f"results_memory_probe_{system}_r{r_mode[-1]}{suffix}.json")
         prior = []
         done_ids = set()
         if results_path.exists():
             prior = json.load(open(results_path)).get("results", [])
             done_ids = {r["conv_id"] for r in prior}
+        r_state[r_mode] = {"path": results_path, "results": list(prior), "done_ids": done_ids}
+    print(f"\n{'='*60}\nmemory-probe | {system} | {','.join(r.upper() for r in r_modes)} [{start},{end}) (ingest-once)\n{'='*60}")
 
-        results = list(prior)
-        print(f"\n{'='*60}\nmemory-probe | {system} | {r_mode.upper()} (resume={len(done_ids)})\n{'='*60}")
+    for ci, conv in list(enumerate(convs))[start:end]:
+        conv_id = conv.get("sample_id", ci)
+        # Skip if ALL R modes already done for this conv
+        pending_r = [r for r in r_modes if conv_id not in r_state[r]["done_ids"]]
+        if not pending_r:
+            continue
 
-        for ci, conv in enumerate(convs):
-            conv_id = conv.get("sample_id", ci)
-            if conv_id in done_ids:
-                continue
-
+        try:
             mem = create_memory(system, f"/tmp/bench_r123/{system}_mp_{ci}")
             llm = OpenAIClient(api_key=config.llm["api_key"], base_url=config.llm["base_url"], model=config.llm["model"])
 
-            # Ingest
+            # Ingest ONCE
             conversation = conv["conversation"]
             session_keys = sorted(
                 [k for k in conversation.keys() if re.match(r"session_\d+$", k)],
@@ -143,55 +158,67 @@ def run_memory_probe(system, r_modes):
             if needs_build(system):
                 mem.build_index()
 
-            # Infer with adaptor
-            adaptor = make_adaptor(r_mode, llm, mem)
+            # Eval ALL pending R modes on same memory
             qas = conv.get("qa", [])
-            correct = 0
-            qa_results = []
+            for r_mode in pending_r:
+                adaptor = make_adaptor(r_mode, llm, mem)
+                correct = 0
+                qa_results = []
 
-            for qa in qas:
-                question = qa["question"]
-                reference = str(qa.get("answer", ""))
-                category = qa.get("category", 0)
+                for qa in qas:
+                    question = qa["question"]
+                    reference = str(qa.get("answer", ""))
+                    category = qa.get("category", 0)
 
-                result = adaptor.run(question, top_k=top_k)
-                pred = result.answer
-                ok = judge_answer(llm, question, pred, reference)
-                if ok:
-                    correct += 1
-                qa_results.append({
-                    "question": question[:80],
-                    "category": category,
-                    "correct": ok,
-                    "pred": pred[:120],
-                    "reference": reference[:80],
-                    "steps": result.steps_taken,
+                    result = adaptor.run(question, top_k=top_k)
+                    pred = result.answer
+                    ok = judge_answer(llm, question, pred, reference)
+                    if ok:
+                        correct += 1
+                    qa_results.append({
+                        "question": question[:80],
+                        "category": category,
+                        "correct": ok,
+                        "pred": pred[:120],
+                        "reference": reference[:80],
+                        "steps": result.steps_taken,
+                        "traces": [asdict(t) for t in result.traces],
+                    })
+
+                r_state[r_mode]["results"].append({
+                    "conv_id": conv_id,
+                    "n_queries": len(qas),
+                    "correct": correct,
+                    "qa_results": qa_results,
                 })
 
-            results.append({
-                "conv_id": conv_id,
-                "n_queries": len(qas),
-                "correct": correct,
-                "qa_results": qa_results,
-            })
-            print(f"  [{len(results):2d}/{len(convs)}] conv={ci}  {correct}/{len(qas)}  steps_avg={sum(q['steps'] for q in qa_results)/len(qa_results):.1f}")
+                # Incremental save per R mode
+                with open(r_state[r_mode]["path"], "w") as f:
+                    json.dump({"results": r_state[r_mode]["results"], "system": system, "r_mode": r_mode}, f, indent=2, ensure_ascii=False)
 
-            # Incremental save
-            with open(results_path, "w") as f:
-                json.dump({"results": results, "system": system, "r_mode": r_mode}, f, indent=2, ensure_ascii=False)
+                n_done = len(r_state[r_mode]["results"])
+                print(f"  [{n_done:2d}/{len(convs)}] conv={ci} {r_mode.upper()} {correct}/{len(qas)}  steps_avg={sum(q['steps'] for q in qa_results)/len(qa_results):.1f}")
 
-            mem.reset()
+        except Exception as e:
+            print(f"  [ERR] conv={ci} ERROR: {e}")
+            import traceback; traceback.print_exc()
+            continue
 
-        total_c = sum(r["correct"] for r in results)
-        total_q = sum(r["n_queries"] for r in results)
-        print(f"  总准确率: {total_c}/{total_q} ({total_c/total_q*100:.1f}%)")
+        mem.reset()
+
+    for r_mode in r_modes:
+        res = r_state[r_mode]["results"]
+        total_c = sum(r["correct"] for r in res)
+        total_q = sum(r["n_queries"] for r in res)
+        if total_q:
+            print(f"  {r_mode.upper()} 总准确率: {total_c}/{total_q} ({total_c/total_q*100:.1f}%)")
 
 
 # ═══════════════════════════════════════════════════════════════
 # StructMemEval
 # ═══════════════════════════════════════════════════════════════
 
-def run_structmemeval(system, r_modes):
+def run_structmemeval(system, r_modes, start=0, end=None):
     BASE = Path("StructMemEval/benchmark")
     CATEGORIES = {
         "state_machine_location": BASE / "data" / "state_machine_location",
@@ -207,32 +234,40 @@ def run_structmemeval(system, r_modes):
             for fp in sorted(cat_dir.rglob("*.json")):
                 tasks.append({"category": cat, "path": fp})
 
-    for r_mode in r_modes:
-        results_path = Path(f"results_structmemeval_{system}_r{r_mode[-1]}.json")
+    end = end or len(tasks)
+    tasks_slice = list(enumerate(tasks))[start:end]
+    suffix = f"_{start}_{end}" if start > 0 or end < len(tasks) else ""
 
+    # Per-R-mode state
+    r_state = {}
+    for r_mode in r_modes:
+        results_path = Path(f"results_structmemeval_{system}_r{r_mode[-1]}{suffix}.json")
         prior = []
         done_keys = set()
         if results_path.exists():
             prior = json.load(open(results_path)).get("results", [])
             done_keys = {(r["category"], r["case_id"]) for r in prior if not r.get("skipped")}
+        r_state[r_mode] = {"path": results_path, "results": list(prior), "done_keys": done_keys}
 
-        results = list(prior)
-        print(f"\n{'='*60}\nStructMemEval | {system} | {r_mode.upper()} (resume={len(done_keys)})\n{'='*60}")
+    print(f"\n{'='*60}\nStructMemEval | {system} | {','.join(r.upper() for r in r_modes)} [{start},{end}) (ingest-once)\n{'='*60}")
 
-        for ti, task in enumerate(tasks):
-            cat = task["category"]
-            fp = task["path"]
-            case = json.load(open(fp))
-            case_id = case.get("case_id", fp.stem)
-            queries = case.get("queries", [])
+    for ti, task in tasks_slice:
+        cat = task["category"]
+        fp = task["path"]
+        case = json.load(open(fp))
+        case_id = case.get("case_id", fp.stem)
+        queries = case.get("queries", [])
 
-            if (cat, case_id) in done_keys or not queries:
-                continue
+        # Skip if ALL R modes already done for this case
+        pending_r = [r for r in r_modes if (cat, case_id) not in r_state[r]["done_keys"]]
+        if not pending_r or not queries:
+            continue
 
+        try:
             mem = create_memory(system, f"/tmp/bench_r123/{system}_sme_{ti}")
             llm = OpenAIClient(api_key=config.llm["api_key"], base_url=config.llm["base_url"], model=config.llm["model"])
 
-            # Ingest
+            # Ingest ONCE
             for session in case.get("sessions", []):
                 msgs = session.get("messages", [])
                 if cat == "tree_based":
@@ -244,35 +279,45 @@ def run_structmemeval(system, r_modes):
             if needs_build(system):
                 mem.build_index()
 
-            adaptor = make_adaptor(r_mode, llm, mem)
-            correct = 0
-            qa_results = []
+            # Eval ALL pending R modes on same memory
+            for r_mode in pending_r:
+                adaptor = make_adaptor(r_mode, llm, mem)
+                correct = 0
+                qa_results = []
 
-            for q in queries:
-                result = adaptor.run(q["question"], top_k=top_k)
-                pred = result.answer
-                ok = judge_answer(llm, q["question"], pred, q.get("reference_answer", {}), cat)
-                if ok:
-                    correct += 1
-                qa_results.append({"question": q["question"][:80], "correct": ok, "pred": pred[:120], "steps": result.steps_taken})
+                for q in queries:
+                    result = adaptor.run(q["question"], top_k=top_k)
+                    pred = result.answer
+                    ok = judge_answer(llm, q["question"], pred, q.get("reference_answer", {}), cat)
+                    if ok:
+                        correct += 1
+                    qa_results.append({"question": q["question"][:80], "correct": ok, "pred": pred[:120], "steps": result.steps_taken, "traces": [asdict(t) for t in result.traces]})
 
-            results.append({
-                "case_id": case_id, "category": cat,
-                "n_queries": len(queries), "correct": correct,
-                "qa_results": qa_results,
-            })
-            print(f"  [{len(results):3d}/{len(tasks)}] {cat[:20]:20s} {case_id[:25]:25s} {correct}/{len(queries)}")
+                r_state[r_mode]["results"].append({
+                    "case_id": case_id, "category": cat,
+                    "n_queries": len(queries), "correct": correct,
+                    "qa_results": qa_results,
+                })
 
-            with open(results_path, "w") as f:
-                json.dump({"results": results, "system": system, "r_mode": r_mode}, f, indent=2, ensure_ascii=False)
+                with open(r_state[r_mode]["path"], "w") as f:
+                    json.dump({"results": r_state[r_mode]["results"], "system": system, "r_mode": r_mode}, f, indent=2, ensure_ascii=False)
 
-            mem.reset()
+                n_done = len(r_state[r_mode]["results"])
+                print(f"  [{n_done:3d}/{len(tasks)}] {cat[:20]:20s} {case_id[:25]:25s} {r_mode.upper()} {correct}/{len(queries)}")
 
-        valid = [r for r in results if not r.get("skipped")]
+        except Exception as e:
+            print(f"  [ERR/{len(tasks)}] {cat[:20]:20s} {case_id[:25]:25s} ERROR: {e}")
+            import traceback; traceback.print_exc()
+            continue
+
+        mem.reset()
+
+    for r_mode in r_modes:
+        valid = [r for r in r_state[r_mode]["results"] if not r.get("skipped")]
         total_c = sum(r["correct"] for r in valid)
         total_q = sum(r["n_queries"] for r in valid)
         if total_q:
-            print(f"  总准确率: {total_c}/{total_q} ({total_c/total_q*100:.1f}%)")
+            print(f"  {r_mode.upper()} 总准确率: {total_c}/{total_q} ({total_c/total_q*100:.1f}%)")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -295,33 +340,49 @@ def run_amemgym(system, r_modes, start=0, end=None):
     users = list(enumerate(all_users))[start:end]
     top_k = get_top_k(system)
     config = get_config()
-    is_incremental = system in ("simple", "mem0")
+    is_incremental = system in ("simple", "mem0", "mem0g", "memgpt")
+    suffix = f"_{start}_{end}" if start > 0 or end < len(all_users) else ""
 
+    # Per-R-mode state
+    r_state = {}
     for r_mode in r_modes:
-        suffix = f"_{start}_{end}" if start > 0 or end < len(all_users) else ""
         results_path = Path(f"results_amemgym_{system}_r{r_mode[-1]}{suffix}.json")
+        r_state[r_mode] = {"path": results_path, "results": [], "user_data": {}}
 
-        print(f"\n{'='*60}\nAMemGym on-policy | {system} | {r_mode.upper()} [{start},{end})\n{'='*60}")
+    print(f"\n{'='*60}\nAMemGym on-policy | {system} | {','.join(r.upper() for r in r_modes)} [{start},{end}) (ingest-once)\n{'='*60}")
 
-        results = []
+    for uid, user in users:
+        save_dir = f"/tmp/bench_r123/{system}_ag_{uid}"
+        periods = user.get("periods", [])
+        qas = user.get("qas", [])
 
-        for uid, user in users:
-            save_dir = f"/tmp/bench_r123/{system}_ag_{uid}"
-            periods = user.get("periods", [])
-            qas = user.get("qas", [])
+        # Per-R-mode accumulators for this user
+        r_accum = {}
+        for r_mode in r_modes:
+            r_accum[r_mode] = {"total_correct": 0, "total_evals": 0, "period_results": []}
 
-            total_correct, total_evals = 0, 0
-            period_results = []
+        if is_incremental:
+            mem = create_memory(system, save_dir)
+
+        for pi in range(len(periods)):
+            period_state = periods[pi]["state"]
 
             if is_incremental:
+                # Add only this period (ONCE)
+                for session in periods[pi].get("sessions", []):
+                    query = session.get("query", "")
+                    exposed = session.get("exposed_states", {})
+                    session_time = session.get("session_time", "")
+                    if not query: continue
+                    parts = [f"[Time: {session_time}]", f"User query: {query}"]
+                    if exposed:
+                        parts.append("States: " + ", ".join(f"{k}={v}" for k, v in exposed.items()))
+                    mem.add_memory("\n".join(parts))
+            else:
+                # Cumulative rebuild
                 mem = create_memory(system, save_dir)
-
-            for pi in range(len(periods)):
-                period_state = periods[pi]["state"]
-
-                if is_incremental:
-                    # Add only this period
-                    for session in periods[pi].get("sessions", []):
+                for p in periods[:pi+1]:
+                    for session in p.get("sessions", []):
                         query = session.get("query", "")
                         exposed = session.get("exposed_states", {})
                         session_time = session.get("session_time", "")
@@ -330,23 +391,11 @@ def run_amemgym(system, r_modes, start=0, end=None):
                         if exposed:
                             parts.append("States: " + ", ".join(f"{k}={v}" for k, v in exposed.items()))
                         mem.add_memory("\n".join(parts))
-                else:
-                    # Cumulative rebuild
-                    mem = create_memory(system, save_dir)
-                    for p in periods[:pi+1]:
-                        for session in p.get("sessions", []):
-                            query = session.get("query", "")
-                            exposed = session.get("exposed_states", {})
-                            session_time = session.get("session_time", "")
-                            if not query: continue
-                            parts = [f"[Time: {session_time}]", f"User query: {query}"]
-                            if exposed:
-                                parts.append("States: " + ", ".join(f"{k}={v}" for k, v in exposed.items()))
-                            mem.add_memory("\n".join(parts))
-                    if needs_build(system):
-                        mem.build_index()
+                if needs_build(system):
+                    mem.build_index()
 
-                # Eval with adaptor
+            # Eval ALL R modes on same memory state (ingest-once per period)
+            for r_mode in r_modes:
                 llm = OpenAIClient(api_key=config.llm["api_key"], base_url=config.llm["base_url"], model=config.llm["model"])
                 adaptor = make_adaptor(r_mode, llm, mem)
                 period_correct = 0
@@ -354,44 +403,52 @@ def run_amemgym(system, r_modes, start=0, end=None):
                 for qa in qas:
                     correct_idx = find_correct_index(qa, period_state)
                     choices = qa.get("answer_choices", [])
-                    choices_str = "\n".join(f"  ({i}) {c.get('text','')}" for i, c in enumerate(choices))
+                    choices_str = "\n".join(f"  ({i}) {c['answer'][:150]}" for i, c in enumerate(choices))
                     task = f"Question: {qa['query']}\n\nChoices:\n{choices_str}\n\nReply with ONLY the choice number."
 
-                    result = adaptor.run(task, top_k=top_k)
-                    m = re.search(r'\d+', result.answer)
-                    pred_idx = int(m.group()) if m and 0 <= int(m.group()) < len(choices) else 0
+                    try:
+                        result = adaptor.run(task, top_k=top_k)
+                        m = re.search(r'\d+', result.answer)
+                        pred_idx = int(m.group()) if m and 0 <= int(m.group()) < len(choices) else 0
+                    except Exception as e:
+                        print(f"[QA_ERROR] {system} {r_mode} uid={uid} period={pi}: {type(e).__name__}: {str(e)[:100]}")
+                        pred_idx = 0
                     if pred_idx == correct_idx:
                         period_correct += 1
 
-                total_correct += period_correct
-                total_evals += len(qas)
-                period_results.append({"period_idx": pi, "correct": period_correct})
+                r_accum[r_mode]["total_correct"] += period_correct
+                r_accum[r_mode]["total_evals"] += len(qas)
+                r_accum[r_mode]["period_results"].append({"period_idx": pi, "correct": period_correct})
 
-                if not is_incremental:
-                    mem.reset()
-
-            if is_incremental:
+            if not is_incremental:
                 mem.reset()
 
-            acc = total_correct / total_evals * 100 if total_evals else 0
-            per_p = " ".join(str(pr["correct"]) for pr in period_results)
-            print(f"  [{uid+1:2d}] user={uid}  {total_correct}/{total_evals} ({acc:.1f}%)  [{per_p}]")
+        if is_incremental:
+            mem.reset()
 
-            results.append({
+        # Save per-R-mode results for this user
+        for r_mode in r_modes:
+            acc_data = r_accum[r_mode]
+            acc = acc_data["total_correct"] / acc_data["total_evals"] * 100 if acc_data["total_evals"] else 0
+            per_p = " ".join(str(pr["correct"]) for pr in acc_data["period_results"])
+            print(f"  [{uid+1:2d}] user={uid} {r_mode.upper()} {acc_data['total_correct']}/{acc_data['total_evals']} ({acc:.1f}%)  [{per_p}]")
+
+            r_state[r_mode]["results"].append({
                 "user_id": user.get("id", str(uid)),
-                "total_correct": total_correct,
-                "total_evals": total_evals,
-                "period_results": period_results,
+                "total_correct": acc_data["total_correct"],
+                "total_evals": acc_data["total_evals"],
+                "period_results": acc_data["period_results"],
             })
 
-            # Incremental save
-            with open(results_path, "w") as f:
-                json.dump({"results": results, "system": system, "r_mode": r_mode}, f, indent=2, ensure_ascii=False)
+            with open(r_state[r_mode]["path"], "w") as f:
+                json.dump({"results": r_state[r_mode]["results"], "system": system, "r_mode": r_mode}, f, indent=2, ensure_ascii=False)
 
-        total_c = sum(r["total_correct"] for r in results)
-        total_e = sum(r["total_evals"] for r in results)
+    for r_mode in r_modes:
+        res = r_state[r_mode]["results"]
+        total_c = sum(r["total_correct"] for r in res)
+        total_e = sum(r["total_evals"] for r in res)
         if total_e:
-            print(f"  总准确率: {total_c}/{total_e} ({total_c/total_e*100:.1f}%)")
+            print(f"  {r_mode.upper()} 总准确率: {total_c}/{total_e} ({total_c/total_e*100:.1f}%)")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -404,11 +461,11 @@ BENCH_MAP = {
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--system", required=True, choices=["simple", "mem0", "hipporag", "amem", "raptor"])
+    parser.add_argument("--system", required=True, choices=["simple", "mem0", "hipporag", "amem", "raptor", "mem0g", "memgpt"])
     parser.add_argument("--bench", required=True, help="memory_probe|structmemeval|amemgym|all")
     parser.add_argument("--r", default="r1,r2,r3", help="Comma-separated: r1,r2,r3")
-    parser.add_argument("--start", type=int, default=0, help="AMemGym start user")
-    parser.add_argument("--end", type=int, default=None, help="AMemGym end user")
+    parser.add_argument("--start", type=int, default=0, help="Start index (conv/case/user)")
+    parser.add_argument("--end", type=int, default=None, help="End index (conv/case/user)")
     args = parser.parse_args()
 
     r_modes = [r.strip() for r in args.r.split(",")]
@@ -420,10 +477,7 @@ def main():
 
     for bench in benches:
         fn = BENCH_MAP[bench]
-        if bench == "amemgym":
-            fn(args.system, r_modes, start=args.start, end=args.end)
-        else:
-            fn(args.system, r_modes)
+        fn(args.system, r_modes, start=args.start, end=args.end)
 
 
 if __name__ == "__main__":

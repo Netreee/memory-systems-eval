@@ -20,18 +20,27 @@ sys.path.insert(0, str(Path(__file__).parent))
 from simpleMem_src import get_config, Evidence
 
 
-def build_mem0_config(collection_name: str) -> Dict[str, Any]:
-    """Build mem0 config from config.yaml, using in-memory Qdrant."""
+def build_mem0_config(collection_name: str, storage_path: Optional[str] = None) -> Dict[str, Any]:
+    """Build mem0 config from config.yaml.
+
+    storage_path=None: in-memory Qdrant (default, fast but volatile)
+    storage_path=path: disk-based Qdrant (persistent, supports resume)
+    """
     conf = get_config()
+    qdrant_config = {
+        "collection_name": collection_name,
+        "embedding_model_dims": conf.embedding.get("dim", 1024),
+    }
+    if storage_path:
+        qdrant_config["path"] = storage_path
+        qdrant_config["on_disk"] = True
+    else:
+        qdrant_config["path"] = ":memory:"
+        qdrant_config["on_disk"] = False
     return {
         "vector_store": {
             "provider": "qdrant",
-            "config": {
-                "collection_name": collection_name,
-                "embedding_model_dims": conf.embedding.get("dim", 1024),
-                "path": ":memory:",       # pure in-memory, no Docker
-                "on_disk": False,
-            },
+            "config": qdrant_config,
         },
         "embedder": {
             "provider": "openai",
@@ -60,10 +69,10 @@ def build_mem0_config(collection_name: str) -> Dict[str, Any]:
 class Mem0RAGMemory:
     """Wrapper around mem0 Memory with same interface as SimpleRAGMemory."""
 
-    def __init__(self, collection_name: str):
+    def __init__(self, collection_name: str, storage_path: Optional[str] = None):
         from mem0 import Memory
         self._collection_name = collection_name
-        config = build_mem0_config(collection_name)
+        config = build_mem0_config(collection_name, storage_path=storage_path)
         self.memory = Memory.from_config(config)
         self.user_id = "ingest_user"
         self.chunks_added = 0      # raw chunks sent to mem0

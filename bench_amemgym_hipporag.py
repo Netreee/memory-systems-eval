@@ -64,7 +64,7 @@ def answer_multichoice(llm: OpenAIClient, mem: HippoRAGMemory, qa: dict) -> int:
     evidences = mem.retrieve(question, top_k=5)
     ctx = "\n\n".join(f"[{i+1}] {e.content}" for i, e in enumerate(evidences))
     choices_str = "\n".join(
-        f"  ({i}) {c.get('text','')}" for i, c in enumerate(choices)
+        f"  ({i}) {c['answer'][:150]}" for i, c in enumerate(choices)
     )
     prompt = (
         f"Memory context:\n{ctx}\n\n"

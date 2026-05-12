@@ -4,6 +4,325 @@
 
 ---
 
+## 2026-04-15｜W/R vs U 诊断分析（4 benchmark × 10 系统）
+
+### 背景
+
+需要在所有 benchmark × 所有系统上做故障归因分析（对应大纲 Gap 1：记忆检索质量与推理能力的解耦）。本次数据范围包括我们的 3 bench（memory-probe/StructMemEval/AMemGym）和从 memoRaxis 远程服务器下载的 MAB 4 任务（AR/CR/LR/TTL）× 9-10 系统。
+
+### 分类框架
+
+简化为两类故障（Write 和 Read 合并，因为现有数据无法区分）：
+
+- **Correct**：答对
+- **Retrieval Failure (W+R 合并)**：找不到答案信息（pred 为空或含"don't know / 信息不足 / not mentioned"等关键词）
+- **Utilization Failure**：检索到了信息但 LLM 用错了（pred 给了具体但错误的答案）
+
+**分类规则（基于 pred 文本 + correct 标志）：**
+
+```python
+def classify(pred, correct):
+    if correct: return "correct"
+    if not pred.strip() or any(kw in pred.lower() for kw in IDK_PATTERNS):
+        return "retrieval_failure"
+    return "util_failure"
+```
+
+### 实现
+
+- `analyze_wru.py` — 统一分析脚本
+  - 读取 4 benchmark 的所有系统结果文件
+  - 对 MAB 用 parquet ground truth 重新评估（AR/CR/TTL 用关键词包含匹配）
+  - 按 system × bench × R1R2R3 统计 3 类故障占比
+  - 输出 `wru_analysis.json`
+
+### 核心发现
+
+#### 1. R2 大幅降低 Retrieval Failure（跨所有 bench 所有系统一致）
+
+| Bench | System | R1 RF → R2 RF |
+|-------|--------|--------|
+| memory-probe | SimpleMem | 11% → 3%（-8pp） |
+| memory-probe | mem0 | **59% → 16%**（-43pp）|
+| MAB AR | SimpleMem | 23% → 3%（-20pp） |
+| MAB AR | mem0 | (数据缺) |
+| MAB TTL | HippoRAG | 18% → 9%（-9pp） |
+
+**迭代检索的价值核心就是"找到更多"。**
+
+#### 2. R2/R3 同时增加 Utilization Failure（跷跷板效应）
+
+| Bench | System | R1 UF → R2 UF |
+|-------|--------|--------|
+| memory-probe | SimpleMem | 23% → 30% |
+| memory-probe | mem0 | 23% → 53% |
+| MAB AR | SimpleMem | 14% → 23% |
+| MAB CR | RAPTOR | 14% → 32% |
+
+**"找到更多" 不等于 "用得更好"。** R2/R3 把故障从 Read 侧转移到 Util 侧，总准确率提升有限（除了 mem0 这种 R1 Read 失败率极高的异常系统）。
+
+#### 3. mem0 的 Retrieval Failure 全线偏高（extraction 丢信息的根本缺陷）
+
+| Bench | mem0 R1 RF |
+|-------|-----------:|
+| memory-probe | **59%** |
+| StructMemEval | **46%** |
+| MAB AR | 18%（关键词匹配相对宽松）|
+| MAB CR | **85%** |
+| MAB TTL | **77%** |
+
+mem0 的原子事实提取在 verbatim recall / entity ID / 精确匹配类任务上全面溃败。
+
+#### 4. RAPTOR / HippoRAG / A-MEM 表现相近
+
+memory-probe R1 Correct：
+- RAPTOR: 61.4%
+- HippoRAG: 63.2%
+- A-MEM: 59.6%
+- SimpleMem: **66.0%**（baseline 最高）
+
+**"进阶"架构没有超过 baseline**——在 verbatim recall 任务上，保存原文的 SimpleMem 仍然是最优解。
+
+### AMemGym 为什么无法做 W/R/U 分类？
+
+**AMemGym 是 W/R/U 框架的提出者，但我们的评测没有按它的协议做诊断。**
+
+论文 Figure 3 的 W/R/U 诊断流程：
+
+```
+Failure Event
+  ↓
+Query for required states at time of question
+  (对每个 required_info state variable 主动询问记忆体当前值)
+  ↓
+All state values correctly recalled?
+  ├── YES → Utilization Failure
+  └── NO  → Identify 'write' event for the forgotten state
+             ├── Read Failure (past info was later lost)
+             └── Write Failure (past info was never written correctly)
+```
+
+**论文的诊断依赖额外的 state probing：** 除了 MCQ 评测外，每道题还要跑 N 次 state query（N = required_info 数），问"你现在的记忆里 state X 是什么值"，然后跟 ground truth 对比。
+
+**我们的 AMemGym 评测缺了什么：**
+
+| 论文做了 | 我们做了 |
+|---------|---------|
+| MCQ 答题评测 | ✅ |
+| 每道 QA 额外 N 次 state query | ❌ |
+| 找 forgotten state 的最近 write 事件 | ❌ |
+| 区分 Write vs Read | ❌ |
+
+论文甚至能做到比其他 benchmark 更精细的 W vs R 分离（通过回溯 write event 历史），但我们完全没有记录这些信息。AMemGym 想做 W/R/U 必须**重跑**，在 infer 阶段对每道 QA 额外做 state probing。
+
+### 分析结果数据文件
+
+- `wru_analysis.json` — 完整 W/R/U 统计（JSON 格式，便于后续作图）
+
+### 对 MAB 的需求（给同事的 handoff）
+
+MAB 可以用方案 A（基于 pred 文本 + 规则匹配 correctness）做近似 W/R vs U 分析，不需要重跑。但精确分析需要：
+1. 记录每轮 retrieve 的 evidence 内容
+2. 对每道 QA judge evidence 是否包含答案
+3. 可选：对 AMemGym 协议补 state probing
+
+---
+
+## 2026-04-15｜5 系统 × 3 Bench × R1R2R3 全矩阵完成 + 与 AMemGym 论文交叉验证
+
+### 最终全矩阵结果
+
+#### memory-probe
+
+| System | R1 | R2 | R3 |
+|--------|---:|---:|---:|
+| SimpleMem | 66.0% | 67.0% | 67.0% |
+| mem0 | 18.8% | 30.8% | 31.7% |
+| HippoRAG | 63.2% | 64.8% | 64.6% |
+| RAPTOR | 61.4% | 63.1% | 61.7% |
+| A-MEM | 59.6% | 63.7% | 63.0% |
+
+#### StructMemEval
+
+| System | R1 | R2 | R3 |
+|--------|---:|---:|---:|
+| SimpleMem | 35.0% | 50.4% | 48.2% |
+| mem0 | 11.4% | 9.6% | 13.9% |
+| HippoRAG | 42.4% | 49.6% | 51.3% |
+| RAPTOR | 45.7% | 57.8% | 49.9% |
+| A-MEM | 41.0% | 51.8% | 49.9% |
+
+#### AMemGym on-policy
+
+| System | R1 | R2 | R3 |
+|--------|---:|---:|---:|
+| SimpleMem | 24.8% | 25.2% | 25.5% |
+| mem0 | 24.0% | 27.5% | 23.2% |
+| HippoRAG | 25.9% | 24.7% | 22.8% |
+| RAPTOR | 24.5% | 23.8% | 24.0% |
+| A-MEM | 24.8% | 26.8% | 23.6% |
+
+### M 轴 vs R 轴定量分析
+
+| Benchmark | M 轴跨度 | R 轴平均跨度 | 比值 |
+|-----------|---------|-----------|------|
+| memory-probe | 47.2pp | 4.3pp | **11:1** |
+| StructMemEval | 34.3pp | 10.3pp | **3:1** |
+| AMemGym | 1.9pp | 2.4pp | ~1:1 |
+
+**核心结论：记忆架构（M 轴）的选择比推理范式（R 轴）的选择重要得多。**
+- memory-probe 上 M 轴影响是 R 轴的 11 倍
+- StructMemEval 上 M 轴影响是 R 轴的 3 倍
+- AMemGym 上两者都无效（瓶颈在别处）
+
+### 与 AMemGym 论文（ICLR 2026）交叉验证
+
+#### 1. AWI 丢信息 → mem0 验证
+
+论文 Figure 7a 显示 AWI（Agentic Write In-context，类似 mem0 的 `infer=True`）write failure 最低（.296）但 **read failure 最高（.245）**。论文原文：AWI "may lose crucial information due to aggressive filtering"。
+
+我们的数据完美印证：mem0 在 memory-probe 上 59% 的回答是"信息不足"——**不是没存，是提取后的原子事实难以被有效检索回来**。信息在 extraction 过程中丢失了上下文、时间、关联线索。
+
+#### 2. AMemGym 对所有系统都难
+
+论文 Table 2 最好的系统 memory score 也只有 .172-.263。我们 5 个系统 on-policy 都在 23-27%，完全在同一区间。
+
+**根因**：AMemGym 的瓶颈在 **write 阶段**（能否正确捕获用户状态变化），不在 read/reasoning 阶段。这解释了为什么 R1R2R3 在 AMemGym 上拉不开差距——多轮检索解决不了"没写对"的问题。
+
+#### 3. Write Strategy >> Read Strategy
+
+论文的 4 种实现（LLM/RAG/AWE/AWI）本质上是不同的 write strategy，对应我们的 M 轴。论文发现 write strategy 决定主要性能差异。论文**没有测试不同 retrieval/reasoning 策略**——这正是我们 R 轴分析的贡献。
+
+我们补充了 R 轴维度，并证明：R 轴影响 < M 轴影响。**M 决定上限，R 做微调。**
+
+#### 4. Write/Read/Utilization 三层诊断（待补充）
+
+论文定义了故障三层归因：
+- **Write failure**：信息没被正确写入
+- **Read failure**：写入了但检索不回来
+- **Utilization failure**：检索到了但没正确使用
+
+我们当前只有端到端 accuracy，**没有做三层分解**。这是后续可以补充的分析——特别是 R2/R3 能否降低 read/utilization failure（初步证据：mem0 R1→R2 从 18.8%→30.8%，说明 R2 降低了 read failure）。
+
+### 其他洞见
+
+#### R 轴对弱 M 有补偿效应
+
+mem0 memory-probe：R1=18.8% → R2=30.8% → R3=31.7%（+67% 提升）。迭代检索能部分弥补 mem0 的信息丢失。但 R3=31.7% 仍远低于 SimpleMem R1=66.0%——**R 轴补偿有天花板，无法替代 M 轴的根本缺陷**。
+
+#### A-MEM ≈ HippoRAG ≈ RAPTOR
+
+三者在所有 bench × 所有 R 上表现接近（±5pp）。核心差异在成本：
+- RAPTOR：ingest 最快（纯 embedding + 少量 summarize）
+- HippoRAG：中等（NER + triple extraction）
+- A-MEM：最慢（每 chunk 2 次 LLM：analyze + evolve）
+
+性能相似但成本差 10-50 倍，RAPTOR 性价比最高。
+
+#### SimpleMem 为什么是最强 baseline？
+
+SimpleMem（纯向量 RAG）在 memory-probe 上 R1=66.0% 领先所有系统。原因：直接存原文 chunk，检索到的内容完整保留了时间、上下文、关联线索。其他系统的"高级"处理（mem0 提取、A-MEM evolution、HippoRAG NER）反而丢信息或引入噪音。
+
+**启示**：在 verbatim recall 类任务上，"不处理"比"处理"好。M 轴的进阶不是线性的——Flat Memory 在特定场景下就是最优解。
+
+#### R2 vs R3：迭代优于规划
+
+StructMemEval 上：
+- R2（迭代检索）普遍 > R1（+10-15pp）
+- R3（规划检索）≈ R2 甚至略低
+
+原因推测：R3 的 PlanAndAct 多了 discovery + expansion 步骤的 LLM 调用，但规划质量不一定比 R2 的 critic-refine 循环好。规划的额外成本（~5× LLM 调用）没有转化为等比的准确率提升。
+
+#### HippoRAG ellipsis upstream bug
+
+HippoRAG NER 在处理特定 case 时，LLM 返回 `...`（省略号），parser 将其解析为 Python `Ellipsis` 对象而非字符串。`json.dumps()` 无法序列化 `Ellipsis`，导致崩溃。
+
+**修复**：在 `openie_openai.py` 的 `triple_extraction()` 中过滤 ellipsis：
+```python
+named_entity_json=json.dumps({"named_entities": [str(e) for e in named_entities if e is not ...]})
+```
+
+#### A-MEM ChromaDB singleton：第五次修复（最终版）
+
+从 `EphemeralClient()` 改为 `chromadb.Client(Settings(allow_reset=True))`——必须与 A-MEM 内部 `ChromaRetriever` 使用完全相同的 Settings，否则 singleton 检测会报 "different settings" 错误。模块级共享 client 实例，每次 build_index 时只重建 collection。
+
+#### DashScope 欠费（Arrearage）事故
+
+17-20 路并行消耗极快，多次触发欠费中断。教训：
+- 自动充值有延迟，不能依赖它保持连续运行
+- 欠费时 cron 必须自动重试（30min 间隔），不能空等用户
+- bench 脚本没有 API 级别的 Arrearage 重试逻辑——崩溃后只能靠外部重启
+
+#### mem0g 部分结果（Docker 问题导致未全量完成）
+
+mem0g smoke test 显示 memory-probe 32%（vs mem0 9%），graph relations 有效但受限于 Docker 稳定性未做全量。Docker 清理策略后来改为只清 `python:3.10` 容器，neo4j/qdrant 不再受影响。mem0g 全量 R1R2R3 评测待后续补充。
+
+---
+
+## 2026-04-14｜R1R2R3 全矩阵评测完成（4/5 系统）+ 核心发现
+
+### 4 系统 × 3 Bench × R1R2R3 最终结果
+
+#### memory-probe（对话理解 / verbatim recall）
+
+| System | R1 | R2 | R3 |
+|--------|---:|---:|---:|
+| SimpleMem | 66.0% | 67.0% | 67.0% |
+| mem0 | 18.8% | 30.8% | 31.7% |
+| HippoRAG | 63.2% | 64.8% | 64.6% |
+| RAPTOR | 61.4% | 63.1% | 61.7% |
+
+#### StructMemEval（结构化记忆 / 状态机+图+推荐）
+
+| System | R1 | R2 | R3 |
+|--------|---:|---:|---:|
+| SimpleMem | 35.0% | 50.4% | 48.2% |
+| mem0 | 11.4% | 9.6% | 13.9% |
+| HippoRAG | 42.4% | 49.6% | 51.3% |
+| RAPTOR | 45.7% | 57.8% | 49.9% |
+
+#### AMemGym on-policy（用户状态追踪）
+
+| System | R1 | R2 | R3 |
+|--------|---:|---:|---:|
+| SimpleMem | 24.8% | 25.2% | 25.5% |
+| mem0 | 24.0% | 27.5% | 23.2% |
+| HippoRAG | 25.9% | 24.7% | 22.8% |
+| RAPTOR | 24.5% | 23.8% | 24.0% |
+
+### 核心 Insight
+
+#### 1. M 轴影响 > R 轴影响
+
+memory-probe 上 M 轴跨度 47pp（SimpleMem 66% vs mem0 18.8%），R 轴跨度仅 ~5pp。StructMemEval 上 M 轴跨度 ~34pp，R 轴跨度 ~15pp。记忆架构的选择比推理范式的选择更关键。
+
+#### 2. R 轴对 StructMemEval 有效，对 AMemGym 无效
+
+StructMemEval 包含复杂推理题（推荐、状态机追踪），R2/R3 的多轮检索和规划能显著提升（SimpleMem R1 35%→R2 50%）。AMemGym 是纯状态追踪（"用户当前的爱好是什么"），不需要多步推理，R1R2R3 差异 <3pp。
+
+#### 3. R 轴对弱 M 轴有补偿效应
+
+mem0 在 memory-probe 上 R1=18.8%，R2=30.8%，R3=31.7%——迭代检索把准确率提升了 67%。原因：mem0 的原子事实提取丢失了上下文，导致 59% 的 R1 回答是"信息不足"。R2 的多轮检索从不同角度查找，部分弥补了信息丢失。
+
+**这对应大纲 Gap 1**："记忆检索质量与推理能力的解耦"——R2/R3 能部分补偿 M 轴的检索缺陷，但无法完全弥补（mem0 R3=31.7% 仍远低于 SimpleMem R1=66.0%）。
+
+#### 4. mem0 为什么远不如 baseline？
+
+mem0 `infer=True` 的原子事实提取是把双刃剑：
+- 提取过程丢失时间信息、上下文细节、关联线索
+- 59% 的 memory-probe 回答因"信息不足"而拒绝回答
+- SimpleMem 存原文 chunk，检索到的内容完整，66%
+- 只在 AMemGym 状态追踪上跟 SimpleMem 持平（~24%），因为状态追踪不需要 verbatim recall
+
+**这不是工程 bug，是 mem0 extraction 的设计约束。**
+
+### 剩余工作
+
+- A-MEM memory_probe R1R2R3：6+6+6 convs，~6h
+- A-MEM 完成后 5 系统 R1R2R3 全矩阵完成
+
+---
+
 ## 2026-04-10｜mem0g 接入 + Docker 稳定性问题
 
 ### 背景

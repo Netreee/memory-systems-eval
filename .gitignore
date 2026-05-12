@@ -14,9 +14,27 @@ ProcMEM/
 # ── Temp / runtime ────────────────────────────────────────────────────────
 temp/
 log/
+logs/
+logs_memgpt/
+.letta/
 pdfs/
 logs_*.txt
 logs_hipporag_runner.txt
+results_*.json
+wru_analysis.json
+
+# ── Local / bulky benchmark artifacts ─────────────────────────────────────
+mab_data/
+data/officemem/
+benchmarks/officemem_eval/data/
+benchmarks/officemem_eval/annotation_pack/
+benchmarks/officemem_eval/results/
+benchmarks/officemem_eval_副本*
+letta_migrate/
+docs/papers/
+*.zip
+*.tar.gz
+*.bak
 
 # ── Python ────────────────────────────────────────────────────────────────
 __pycache__/

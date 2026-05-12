@@ -70,6 +70,16 @@ def build_mem0g_config(collection_name: str) -> Dict[str, Any]:
                 "username": neo4j_user,
                 "password": neo4j_pass,
             },
+            "llm": {
+                "provider": "openai",
+                "config": {
+                    "model": conf.llm.get("model"),
+                    "api_key": conf.llm.get("api_key"),
+                    "openai_base_url": conf.llm.get("base_url"),
+                    "max_tokens": 2000,
+                    "temperature": 0.1,
+                },
+            },
         },
         "version": "v1.1",
     }
@@ -80,12 +90,22 @@ class Mem0GMemory:
 
     def __init__(self, collection_name: str):
         from mem0 import Memory
+        import httpx
         self._collection_name = collection_name
         config = build_mem0g_config(collection_name)
         self.memory = Memory.from_config(config)
-        self.user_id = "bench_user"
+        # 每个实例用唯一 user_id，避免并行 reset 时清掉其他进程的 Neo4j 数据
+        self.user_id = f"bench_{collection_name}"
         self.chunks_added = 0
         self._ingest_time_ms = 0
+
+        # Patch timeout: 默认 600s 太长，16 路并发时挂死。改为 60s + 3 次重试
+        short_timeout = httpx.Timeout(connect=5.0, read=60.0, write=60.0, pool=60.0)
+        self.memory.llm.client = self.memory.llm.client.copy(timeout=short_timeout)
+        try:
+            self.memory.graph.llm.client = self.memory.graph.llm.client.copy(timeout=short_timeout)
+        except Exception:
+            pass
 
     @property
     def mem_size(self) -> int:
@@ -97,18 +117,50 @@ class Mem0GMemory:
             return self.chunks_added
 
     def add_memory(self, text: str, metadata: Optional[Dict] = None) -> None:
+        import logging
+        import signal
+
+        # 硬超时：90s，SSL poll 阻塞时 httpx timeout 不生效，用 signal.alarm 兜底
+        def _timeout_handler(signum, frame):
+            raise TimeoutError("add_memory hard timeout (90s)")
+
+        # Patch _add_to_graph 使其不抛异常——保证 vector 存储不被 graph 失败拖累
+        original_add_to_graph = self.memory._add_to_graph
+        def safe_add_to_graph(*args, **kwargs):
+            try:
+                return original_add_to_graph(*args, **kwargs)
+            except Exception as e:
+                logging.debug(f"mem0g graph add failed (vector unaffected): {type(e).__name__}: {str(e)[:80]}")
+                return []
+
+        self.memory._add_to_graph = safe_add_to_graph
         try:
-            self.memory.add(
-                text,
-                user_id=self.user_id,
-                metadata=metadata or {},
-                infer=True,
-            )
-        except Exception as e:
-            # Neo4j CypherSyntaxError etc. — LLM 可能生成空 relation type
-            # 记录但不中断整个 benchmark
-            import logging
-            logging.warning(f"mem0g add_memory failed (will continue): {type(e).__name__}: {str(e)[:100]}")
+            for attempt in range(3):
+                old_handler = signal.signal(signal.SIGALRM, _timeout_handler)
+                signal.alarm(90)
+                try:
+                    self.memory.add(
+                        text,
+                        user_id=self.user_id,
+                        metadata=metadata or {},
+                        infer=True,
+                    )
+                    signal.alarm(0)
+                    break
+                except TimeoutError as e:
+                    signal.alarm(0)
+                    logging.warning(f"mem0g add_memory timeout attempt {attempt+1}/3: {str(e)[:60]}")
+                    if attempt == 2:
+                        logging.warning(f"mem0g add_memory gave up after 3 timeout retries")
+                except Exception as e:
+                    signal.alarm(0)
+                    logging.warning(f"mem0g add_memory failed: {type(e).__name__}: {str(e)[:100]}")
+                    break
+                finally:
+                    signal.signal(signal.SIGALRM, old_handler)
+        finally:
+            self.memory._add_to_graph = original_add_to_graph
+
         self.chunks_added += 1
 
     def retrieve(self, query: str, top_k: int = 10) -> List[Evidence]:
@@ -151,8 +203,20 @@ class Mem0GMemory:
         return evidences
 
     def reset(self) -> None:
+        # 不调 self.memory.reset()——它会 MATCH (n) DETACH DELETE n 清空整个 Neo4j
+        # 改为：只清本 user_id 的 Qdrant collection + Neo4j 节点
+        import logging
         try:
-            self.memory.reset()
-        except Exception:
-            pass
+            # 清 Qdrant（按 collection name 隔离，安全）
+            self.memory.vector_store.delete_col()
+        except Exception as e:
+            logging.warning(f"mem0g reset vector failed: {e}")
+        try:
+            # 清 Neo4j 中属于本 user_id 的节点（graph 是 MemoryGraph，内部 .graph 是 Neo4jGraph）
+            self.memory.graph.graph.query(
+                "MATCH (n) WHERE n.user_id = $uid DETACH DELETE n",
+                params={"uid": self.user_id},
+            )
+        except Exception as e:
+            logging.warning(f"mem0g reset graph failed: {e}")
         self.chunks_added = 0

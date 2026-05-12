@@ -29,6 +29,16 @@ class BaseMemorySystem:
 
 
 @dataclass
+class StepTrace:
+    """每一轮的完整记录"""
+    round_idx: int
+    query: str                          # 这轮用什么 query 检索
+    evidence_texts: List[str]           # 检索到的 evidence 内容
+    action: str = ""                    # SEARCH/ANSWER/CONTINUE/ADD_STEPS
+    detail: str = ""                    # 额外信息（critique 内容、plan step 等）
+
+
+@dataclass
 class AdaptorResult:
     """适配器执行结果"""
 
@@ -37,6 +47,7 @@ class AdaptorResult:
     token_consumption: int = 0
     replan_count: int = 0
     evidence_collected: List[Evidence] = field(default_factory=list)
+    traces: List[StepTrace] = field(default_factory=list)  # 每轮诊断轨迹
 
 
 class BaseAdaptor(ABC):
@@ -117,11 +128,19 @@ class SingleTurnAdaptor(BaseAdaptor):
 
         self._logger.info("[SingleTurn] 任务完成")
 
+        trace = StepTrace(
+            round_idx=0,
+            query=task,
+            evidence_texts=[e.content[:200] for e in evidences],
+            action="ANSWER",
+        )
+
         return AdaptorResult(
             answer=answer,
             steps_taken=1,
             token_consumption=token_consumption,
             evidence_collected=evidences,
+            traces=[trace],
         )
 
 
@@ -159,23 +178,21 @@ class IterativeAdaptor(BaseAdaptor):
 
         all_evidences: List[Evidence] = []
         previous_queries: List[str] = []
+        traces: List[StepTrace] = []
         steps = 0
 
         for iteration in range(self._max_iterations):
             steps += 1
             self._logger.debug("[Iterative] 迭代 %d/%d", iteration + 1, self._max_iterations)
 
-            # 格式化历史 query
             queries_str = "\n".join(f"- {q}" for q in previous_queries) if previous_queries else "暂无"
 
-            # 构建决策 prompt
             decision_prompt = self._config.get_prompt("iterative", "decision").format(
                 task=task,
                 context=self._format_evidence_list(all_evidences),
                 previous_queries=queries_str,
             )
 
-            # 获取决策
             decision = self._llm.generate_json(decision_prompt)
             if not isinstance(decision, dict):
                 decision = {}
@@ -183,9 +200,12 @@ class IterativeAdaptor(BaseAdaptor):
 
             if action == "ANSWER":
                 self._logger.info("[Iterative] 迭代 %d: 决策=ANSWER，信息足够", iteration + 1)
+                traces.append(StepTrace(
+                    round_idx=iteration, query="(decision: ANSWER)", evidence_texts=[],
+                    action="ANSWER", detail=str(decision)[:200],
+                ))
                 break
 
-            # 执行搜索
             query = decision.get("query", task)
             previous_queries.append(query)
             self._logger.info("[Iterative] 迭代 %d: 决策=SEARCH, query='%s'", iteration + 1, query)
@@ -193,21 +213,24 @@ class IterativeAdaptor(BaseAdaptor):
             all_evidences.extend(new_evidences)
             self._log_evidences(new_evidences, f"[Iterative] 迭代 {iteration + 1}")
 
-        # 综合生成
+            traces.append(StepTrace(
+                round_idx=iteration, query=query,
+                evidence_texts=[e.content[:200] for e in new_evidences],
+                action="SEARCH", detail=str(decision)[:200],
+            ))
+
         synthesis_prompt = self._config.get_prompt("iterative", "synthesis").format(
             task=task, evidence_list=self._format_evidence_list(all_evidences)
         )
         answer = self._llm.generate(synthesis_prompt)
 
         token_consumption = getattr(self._llm, "total_tokens", 0)
-
         self._logger.info("[Iterative] 任务完成，共 %d 步", steps)
 
         return AdaptorResult(
-            answer=answer,
-            steps_taken=steps,
+            answer=answer, steps_taken=steps,
             token_consumption=token_consumption,
-            evidence_collected=all_evidences,
+            evidence_collected=all_evidences, traces=traces,
         )
 
 
@@ -251,6 +274,7 @@ class PlanAndActAdaptor(BaseAdaptor):
 
         all_evidences: List[Evidence] = []
         executed_steps: List[Dict[str, Any]] = []
+        traces: List[StepTrace] = []
         steps = 0
         additions_count = 0
 
@@ -259,15 +283,19 @@ class PlanAndActAdaptor(BaseAdaptor):
         discovery_step = self._generate_discovery_step(task)
         self._logger.info("[PlanAndAct] 探索步骤: %s", discovery_step.get("description", ""))
 
-        # 为探索步骤动态生成 query
         discovery_query = self._generate_query(task, discovery_step["description"], [])
         self._logger.info("[PlanAndAct] 探索 query: '%s'", discovery_query)
 
-        # 执行探索检索
         discovery_evidences = self._memory.retrieve(discovery_query, top_k=top_k)
         all_evidences.extend(discovery_evidences)
         steps += 1
         self._log_evidences(discovery_evidences, "[PlanAndAct] Discovery")
+
+        traces.append(StepTrace(
+            round_idx=0, query=discovery_query,
+            evidence_texts=[e.content[:200] for e in discovery_evidences],
+            action="DISCOVERY", detail=discovery_step.get("description", "")[:200],
+        ))
 
         # ===== Phase 2: Expansion (扩展阶段) =====
         self._logger.info("[PlanAndAct] Phase 2: Expansion")
@@ -298,6 +326,12 @@ class PlanAndActAdaptor(BaseAdaptor):
             evidences = self._memory.retrieve(query, top_k=top_k)
             all_evidences.extend(evidences)
             self._log_evidences(evidences, f"[PlanAndAct] 步骤 {step_index + 1}")
+
+            traces.append(StepTrace(
+                round_idx=steps, query=query,
+                evidence_texts=[e.content[:200] for e in evidences],
+                action="EXECUTE", detail=step_desc[:200],
+            ))
 
             # 记录已执行步骤
             executed_steps.append(step)
@@ -353,6 +387,7 @@ class PlanAndActAdaptor(BaseAdaptor):
             token_consumption=token_consumption,
             replan_count=additions_count,
             evidence_collected=all_evidences,
+            traces=traces,
         )
 
     def _generate_discovery_step(self, task: str) -> Dict[str, Any]:

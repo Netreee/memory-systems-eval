@@ -158,13 +158,17 @@ Return your decision in JSON format with the following structure:
 }}
 '''
 
-        # EphemeralClient + delete_collection: 无 SQLite 锁，显式清理保证隔离
-        client = chromadb.EphemeralClient()
+        # 复用模块级 client singleton（settings 必须与 A-MEM 的 ChromaRetriever 完全一致）
+        from chromadb.config import Settings as ChromaSettings
+        if not hasattr(AMemBenchMemory, '_shared_chroma_client'):
+            AMemBenchMemory._shared_chroma_client = chromadb.Client(ChromaSettings(allow_reset=True))
+            AMemBenchMemory._shared_ef = SentenceTransformerEmbeddingFunction(model_name="all-MiniLM-L6-v2")
+        client = AMemBenchMemory._shared_chroma_client
+        ef = AMemBenchMemory._shared_ef
         try:
             client.delete_collection("memories")
         except Exception:
             pass
-        ef = SentenceTransformerEmbeddingFunction(model_name="all-MiniLM-L6-v2")
         collection = client.get_or_create_collection(name="memories", embedding_function=ef)
         retriever = ChromaRetriever.__new__(ChromaRetriever)
         retriever.client = client
